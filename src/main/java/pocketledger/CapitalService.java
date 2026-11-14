@@ -8,15 +8,32 @@ import java.util.*;
  // Класс CapitalService Управляет авторизацией, операциями, переводами между пользователями, контролем лимитов и формированием отчётов.
 
 public class CapitalService {
-    private final DiskRepository disk = new DiskRepository();
+    // Ссылаемся на интерфейс хранилища, а не на конкретную реализацию
+    private final LedgerStorage disk;
     // Реестр зарегистрированных пользователей (логин -> SHA-256 хэш)
-    private final Map<String, String> registry = disk.fetchAccounts();
+    private final Map<String, String> registry;
     // Кэш загруженных в память кошельков для быстрого доступа при переводах
     private final Map<String, PurseBook> memoryPool = new HashMap<>();
 
     // Логин и кошелёк текущего авторизованного пользователя
     private String activeAlias;
     private PurseBook activeBook;
+
+    /**
+     * Конструктор по умолчанию (использует файловое хранилище DiskRepository).
+     */
+    public CapitalService() {
+        this(new DiskRepository());
+    }
+
+    /**
+     * Конструктор с внедрением зависимости хранилища (Dependency Injection).
+     */
+    public CapitalService(LedgerStorage storage) {
+        this.disk = storage;
+        this.registry = disk.fetchAccounts();
+    }
+
 
     // Проверяет, авторизован ли кто-либо в текущей сессии.
 

@@ -7,7 +7,7 @@ import java.util.*;
 
 // Отвечает за сохранение и загрузку профилей,  снимков кошельков и текстовых отчётов на жёсткий диск
 
-public class DiskRepository {
+public class DiskRepository implements LedgerStorage {
     // Корневая директория для хранения файлов приложения
     private final Path folder = Paths.get("ledger_snapshots");
     // Файл со списком логинов и SHA-256 хэшей паролей

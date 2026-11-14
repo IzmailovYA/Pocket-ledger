@@ -33,6 +33,7 @@ class PocketLedgerTest {
         cleanDirectory(Paths.get("ledger_snapshots"));
         Files.deleteIfExists(Paths.get("test_report.txt"));
         Files.deleteIfExists(Paths.get("test_ops.csv"));
+        TerminalApp.setInputStream(System.in);
     }
 
     private String getConsoleOutput() {
@@ -417,4 +418,22 @@ class PocketLedgerTest {
         service.importOperationsCsv("missing_file_123.csv");
         assertTrue(getConsoleOutput().contains("[Ошибка] Файл не найден: missing_file_123.csv"));
     }
+
+    @Test
+    @DisplayName("Проверка вызова справки (help) через консольный интерфейс TerminalApp")
+    void testCliHelpCommand() {
+        // Имитируем ввод пользователем команды "help" и затем "0" (выход)
+        String simulatedUserInput = "help\n0\n";
+        TerminalApp.setInputStream(new ByteArrayInputStream(simulatedUserInput.getBytes(StandardCharsets.UTF_8)));
+
+        // Запускаем главный метод приложения
+        TerminalApp.main(new String[]{});
+
+        String output = getConsoleOutput();
+        assertTrue(output.contains("СПРАВКА POCKET LEDGER"));
+        assertTrue(output.contains("Формат чисел:"));
+        assertTrue(output.contains("Импорт и экспорт CSV:"));
+        assertTrue(output.contains("Завершение работы."));
+    }
+
 }
