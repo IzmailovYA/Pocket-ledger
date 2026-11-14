@@ -31,7 +31,7 @@
 * `src/main/java/pocketledger/PurseBook.java` — доменная модель кошелька в оперативной памяти (операции, регистронезависимые категории и лимиты).
 * `src/main/java/pocketledger/CashFlowItem.java` — неизменяемая запись (`record`) финансовой операции.
 * `src/main/java/pocketledger/DiskRepository.java` — слой работы с файловой системой (`ledger_snapshots/accounts.dat` и `<логин>.snap`).
-* `src/test/java/pocketledger/PocketLedgerTest.java` — набор из 23 модульных и интеграционных тестов на JUnit 5.
+* `src/test/java/pocketledger/PocketLedgerTest.java` — набор из 25 модульных и интеграционных тестов на JUnit 5.
 
 ---
 
@@ -67,7 +67,7 @@ mvn test
 2. Создать профиль
 0. Выход
 Команда: 2
-Придумайте логин: alex
+Придумайте логин: Юра
 Придумайте пароль: ****
 [Успех] Профиль 'alex' зарегистрирован.
 
@@ -81,6 +81,7 @@ mvn test
 7. Сменить пользователя
 8. Удалить текущий профиль
 9. Управление бюджетами и статьями
+10. Экспорт / Импорт операций (CSV)
 0. Выйти из программы
 Команда: 1
 Статья дохода: Зарплата
