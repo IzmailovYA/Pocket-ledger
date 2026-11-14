@@ -132,4 +132,76 @@ public class DiskRepository {
             System.out.println("Ошибка удаления файла кошелька: " + ex.getMessage());
         }
     }
+    /**
+     * Экспортирует все операции текущего кошелька в формат CSV.
+     */
+    public void exportToCsv(String targetFile, PurseBook book) {
+        List<String> lines = new ArrayList<>();
+        // Заголовок таблицы CSV
+        lines.add("Тип;Статья;Сумма;Дата;Примечание");
+
+        for (CashFlowItem item : book.viewJournal()) {
+            String typeLabel = item.incoming() ? "Доход" : "Расход";
+            String cleanRemark = item.remark().replace(";", ",");
+            lines.add(String.join(";",
+                    typeLabel,
+                    item.article(),
+                    String.valueOf(item.volume()),
+                    item.prettyStamp(),
+                    cleanRemark
+            ));
+        }
+
+        try {
+            Files.write(Paths.get(targetFile), lines);
+            System.out.println("[Готово] Операции экспортированы в CSV: " + targetFile);
+        } catch (IOException ex) {
+            System.out.println("[Ошибка] Не удалось записать CSV: " + ex.getMessage());
+        }
+    }
+
+    /**
+     * Импортирует операции из внешнего CSV-файла в переданный кошелёк.
+     * Ожидаемый формат строк: Доход/Расход;Статья;Сумма;Примечание (заголовок пропускается)
+     *
+     * @return количество успешно загруженных операций
+     */
+    public int importFromCsv(String sourceFile, PurseBook book) {
+        Path path = Paths.get(sourceFile);
+        if (!Files.exists(path)) {
+            System.out.println("[Ошибка] Файл не найден: " + sourceFile);
+            return -1;
+        }
+
+        int importedCount = 0;
+        try {
+            List<String> lines = Files.readAllLines(path);
+            for (String line : lines) {
+                String trimmed = line.trim();
+                // Пропускаем пустые строки и шапку таблицы
+                if (trimmed.isEmpty() || trimmed.toLowerCase().startsWith("тип;")) {
+                    continue;
+                }
+
+                String[] cols = trimmed.split(";", -1);
+                if (cols.length >= 3) {
+                    boolean isIncome = cols[0].trim().equalsIgnoreCase("Доход") ||
+                            cols[0].trim().equalsIgnoreCase("income");
+                    String article = cols[1].trim();
+                    double volume = Double.parseDouble(cols[2].trim().replace(",", "."));
+                    String remark = cols.length >= 5 ? cols[4].trim() : (cols.length == 4 ? cols[3].trim() : "");
+
+                    if (!article.isEmpty() && volume > 0) {
+                        book.appendItem(new CashFlowItem(isIncome, article, Math.round(volume * 100.0) / 100.0, remark));
+                        importedCount++;
+                    }
+                }
+            }
+        } catch (Exception ex) {
+            System.out.println("[Ошибка] Сбой при чтении CSV: " + ex.getMessage());
+            return -1;
+        }
+        return importedCount;
+    }
+
 }

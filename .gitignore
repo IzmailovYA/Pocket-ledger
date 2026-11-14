@@ -49,3 +49,8 @@ target/
 .idea/
 .gigaide/
 *.iml
+
+# Локальные данные пользователей и отчёты
+ledger_snapshots/
+*.txt
+*.csv

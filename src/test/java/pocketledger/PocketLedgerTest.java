@@ -29,10 +29,10 @@ class PocketLedgerTest {
 
     @AfterEach
     void tearDown() throws IOException {
-        // Возвращаем стандартный вывод консоли и удаляем временные файлы
         System.setOut(originalOut);
         cleanDirectory(Paths.get("ledger_snapshots"));
         Files.deleteIfExists(Paths.get("test_report.txt"));
+        Files.deleteIfExists(Paths.get("test_ops.csv"));
     }
 
     private String getConsoleOutput() {
@@ -382,5 +382,39 @@ class PocketLedgerTest {
         assertTrue(service.hasActiveSession());
         assertTrue(getConsoleOutput().contains("[Отклонено] Неверный пароль. Удаление отменено."));
     }
+    @Test
+    @DisplayName("Экспорт операций в CSV и обратный импорт в кошелёк другого пользователя")
+    void testExportAndImportCsv() throws IOException {
+        // 1. Создаём первого пользователя, записываем операции и выгружаем в CSV
+        service.enrollUser("csvExporter", "123");
+        service.openSession("csvExporter", "123");
+        service.recordIncome("Зарплата", 50000.0, "Оклад");
+        service.recordExpense("Транспорт", 1500.0, "Проездной");
 
+        service.exportOperationsCsv("test_ops.csv");
+        assertTrue(Files.exists(Paths.get("test_ops.csv")));
+        service.closeSession();
+
+        // 2. Создаём второго пользователя и импортируем ему сохранённый CSV-файл
+        service.enrollUser("csvImporter", "123");
+        service.openSession("csvImporter", "123");
+        service.importOperationsCsv("test_ops.csv");
+
+        String summary = service.buildSummary();
+        assertTrue(summary.contains("Текущий баланс: 48500,00") ||
+                summary.contains("Текущий баланс: 48500.00"));
+        assertTrue(summary.contains("Зарплата"));
+        assertTrue(summary.contains("Транспорт"));
+    }
+
+    @Test
+    @DisplayName("Обработка ошибки при попытке импорта несуществующего CSV-файла")
+    void testImportNonExistentCsvFile() {
+        service.enrollUser("csvFailUser", "123");
+        service.openSession("csvFailUser", "123");
+        consoleCapture.reset();
+
+        service.importOperationsCsv("missing_file_123.csv");
+        assertTrue(getConsoleOutput().contains("[Ошибка] Файл не найден: missing_file_123.csv"));
+    }
 }

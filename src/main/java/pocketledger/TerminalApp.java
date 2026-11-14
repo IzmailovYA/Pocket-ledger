@@ -169,6 +169,27 @@ public class TerminalApp {
                     System.out.println("[Ошибка] Выберите 1 или 2.");
                 }
             }
+            case "10" -> {
+                System.out.print("""
+                        
+                        --- CSV Экспорт / Импорт ---
+                        1. Экспортировать операции в CSV
+                        2. Импортировать операции из CSV
+                        Выберите действие:\s""");
+                String csvChoice = reader.nextLine().trim();
+                if ("1".equals(csvChoice)) {
+                    System.out.print("Имя файла (Enter для operations.csv): ");
+                    String path = reader.nextLine().trim();
+                    service.exportOperationsCsv(path.isEmpty() ? "operations.csv" : path);
+                } else if ("2".equals(csvChoice)) {
+                    String path = promptString("Введите путь к CSV-файлу: ");
+                    if (path != null) {
+                        service.importOperationsCsv(path);
+                    }
+                } else {
+                    System.out.println("[Ошибка] Выберите 1 или 2.");
+                }
+            }
 
             case "0" -> {
                 service.closeSession();

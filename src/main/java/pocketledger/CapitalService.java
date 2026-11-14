@@ -288,4 +288,20 @@ public class CapitalService {
             throw new RuntimeException(ex);
         }
     }
+    // Выгружает все транзакции активного кошелька в CSV-файл.
+
+    public void exportOperationsCsv(String fileName) {
+        disk.exportToCsv(fileName, activeBook);
+    }
+
+    // Загружает операции из CSV-файла в активный кошелёк и проверяет бюджеты.
+
+    public void importOperationsCsv(String fileName) {
+        int count = disk.importFromCsv(fileName, activeBook);
+        if (count >= 0) {
+            System.out.println("[Успех] Импортировано операций из CSV: " + count);
+            // Проверяем общий баланс после загрузки новых трат
+            auditCeilings(null);
+        }
+    }
 }
