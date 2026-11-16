@@ -73,7 +73,7 @@ jobs:
           path: target/*.jar
           retention-days: 7
 
-  # 3. Этап автоматического деплоя (публикация релиза при пуше в основную ветку)
+  # 3. Этап автоматического деплоя (публикация релиза)
   deploy:
     name: Publish GitHub Release
     runs-on: self-hosted
@@ -86,11 +86,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Set up JDK 17
+      - name: Set up JDK 17 with Maven cache
         uses: actions/setup-java@v5
         with:
           java-version: '17'
           distribution: 'temurin'
+          cache: 'maven'
 
       - name: Set up Maven
         uses: stCarolas/setup-maven@v5
