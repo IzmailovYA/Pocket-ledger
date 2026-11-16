@@ -73,7 +73,7 @@ jobs:
           path: target/*.jar
           retention-days: 7
 
-  # 3. Этап автоматического деплоя
+  # 3. Этап автоматического деплоя (публикация релиза при пуше в основную ветку)
   deploy:
     name: Publish GitHub Release
     runs-on: self-hosted
@@ -83,15 +83,27 @@ jobs:
       contents: write
 
     steps:
-      - name: Download compiled JAR artifact
-        uses: actions/download-artifact@v5
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
         with:
-          name: pocket-ledger-jar
-          path: dist
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Maven
+        uses: stCarolas/setup-maven@v5
+        with:
+          maven-version: 3.9.9
+
+      - name: Package JAR for release
+        run: mvn -B clean package -DskipTests
 
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="v1.0.${{ github.run_number }}"
-          gh release create "$TAG" dist/*.jar --title "Pocket Ledger $TAG" --notes "Автоматическая сборка №${{ github.run_number }} после успешного прохождения всех JUnit-тестов."
+          $tag = "v1.0.${{ github.run_number }}"
+          $jar = Get-ChildItem -Path target\*.jar | Select-Object -First 1
+          gh release create $tag $jar.FullName --title "Pocket Ledger $tag" --notes "Автоматическая сборка №${{ github.run_number }} после успешного прохождения всех JUnit-тестов."
