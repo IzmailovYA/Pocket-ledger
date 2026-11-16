@@ -107,4 +107,5 @@ jobs:
         run: |
           $tag = "v1.0.${{ github.run_number }}"
           $jar = Get-ChildItem -Path target\*.jar | Select-Object -First 1
-          gh release create $tag $jar.FullName --title "Pocket Ledger $tag" --notes "Автоматическая сборка №${{ github.run_number }} после успешного прохождения всех JUnit-тестов."
+          $gh = if (Get-Command gh -ErrorAction SilentlyContinue) { "gh" } else { "C:\Program Files\GitHub CLI\gh.exe" }
+          & $gh release create $tag $jar.FullName --title "Pocket Ledger $tag" --notes "Automated build #${{ github.run_number }} after passing all JUnit 5 tests."
