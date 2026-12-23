@@ -120,3 +120,12 @@ docker run -it --rm ghcr.io/izmailovya/pocket-ledger:latest
 docker build -t pocket-ledger:local .
 docker run -it --rm pocket-ledger:local
 ```
+## О реализации CI/CD и контейнеризации
+
+* **Репозиторий и пайплайн:** [`IzmailovYA/Pocket-ledger`](https://github.com) | [Запуски GitHub Actions](https://github.com)
+* **Registry и тегирование:** Образ публикуется в **GitHub Container Registry** (`ghcr.io/izmailovya/pocket-ledger`). Сборка и публикация настроены в джобе `docker` файла `.github/workflows/ci-cd.yml` с использованием `docker/metadata-action` и `docker/build-push-action`. Образу автоматически присваиваются два тега: версионный `v1.0.<run_number>` (синхронизированный с GitHub Releases) и `latest`.
+* **Решённые технические задачи:**
+    1. *Запуск консольного приложения:* так как в `pom.xml` не задан `Main-Class` в манифесте JAR-файла, в многоэтапном `Dockerfile` точка входа настроена через classpath (`ENTRYPOINT ["java", "-cp", "app.jar", "pocketledger.TerminalApp"]`), а для корректной работы интерактивного CLI-меню используется запуск контейнера с флагом `-it`.
+    2. *Публичный доступ и именование в GHCR:* имя образа приведено к нижнему регистру (`izmailovya/pocket-ledger`) согласно правилам Docker Registry, а видимость пакета в настройках GHCR переведена в `Public` для скачивания без авторизации.
+    3. *Разделение раннеров в CI/CD:* поскольку этапы тестирования и сборки JAR выполнялись на локальном Windows `self-hosted` раннере, джоба `docker` вынесена на облачный раннер `ubuntu-latest` для корректной сборки Linux-контейнера.
+       Используйте код с осторожностью.
