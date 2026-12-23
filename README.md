@@ -105,3 +105,18 @@ mvn test
 [-] Трата 12500.00 списана по статье 'Продукты'.
 [ПРЕДУПРЕЖДЕНИЕ] Использовано 83% бюджета по статье 'Продукты' (12500.00 из 15000.00).
 ```
+## Запуск в Docker
+
+Готовый образ приложения автоматически собирается и публикуется в GitHub Container Registry (GHCR) при каждом обновлении ветки `main`.
+
+### Скачивание и запуск из GHCR
+```bash
+docker pull ghcr.io/izmailovya/pocket-ledger:latest
+docker run -it --rm ghcr.io/izmailovya/pocket-ledger:latest
+```
+
+### Локальная сборка образа
+```bash
+docker build -t pocket-ledger:local .
+docker run -it --rm pocket-ledger:local
+```
